@@ -16,3 +16,26 @@ out/
 .micronaut
 .env
 output/
+
+# Logs
+*.log
+
+# OS
+*~
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+
+# Build outputs
+bin/
+dist/
+

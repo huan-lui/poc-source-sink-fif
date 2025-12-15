@@ -1,0 +1,13 @@
+micronaut:
+  application:
+    name: orchestrator
+  server:
+    port: 8080
+
+# Configuración específica para el entorno de Kubernetes
+kubernetes:
+  client:
+    # El cliente de Fabric8 detectará automáticamente que está corriendo en K8s
+    # y usará el ServiceAccount montado
+    namespace: default
+

@@ -1,0 +1,27 @@
+### Health Check
+GET http://localhost:8080/health
+
+###
+
+### Create a Job
+POST http://localhost:8080/api/jobs/create
+Content-Type: application/json
+
+{
+  "namespace": "default",
+  "sourceImage": "source:latest",
+  "sinkImage": "sink:latest"
+}
+
+###
+
+### Get Job Status (replace job name with actual name from create response)
+GET http://localhost:8080/api/jobs/status/default/fifo-source-sink-1734287654321
+
+###
+
+### Delete a Job (replace job name with actual name)
+DELETE http://localhost:8080/api/jobs/default/fifo-source-sink-1734287654321
+
+###
+

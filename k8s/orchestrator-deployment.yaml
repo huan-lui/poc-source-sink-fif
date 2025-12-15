@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orchestrator
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+    spec:
+      serviceAccountName: job-orchestrator
+      containers:
+      - name: orchestrator
+        image: orchestrator:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: MICRONAUT_ENVIRONMENTS
+          value: kubernetes
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+  namespace: default
+spec:
+  selector:
+    app: orchestrator
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
+  type: LoadBalancer
+

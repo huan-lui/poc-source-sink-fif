@@ -1,0 +1,11 @@
+micronaut:
+  application:
+    name: orchestrator
+  server:
+    port: 8080
+
+netty:
+  default:
+    allocator:
+      max-order: 3
+
