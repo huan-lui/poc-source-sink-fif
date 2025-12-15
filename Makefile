@@ -17,6 +17,15 @@ build-images: ## Construye las imágenes Docker
 	docker build -t sink:latest ./sink
 	docker build -t orchestrator:latest ./orchestrator
 
+build-images-kind: ## Construye y carga imágenes en kind
+	@echo "🔨 Construyendo imágenes..."
+	docker build -t source:latest ./source
+	docker build -t sink:latest ./sink
+	@echo "📦 Cargando imágenes en kind..."
+	kind load docker-image source:latest --name fifo-cluster
+	kind load docker-image sink:latest --name fifo-cluster
+	@echo "✅ Imágenes listas en kind"
+
 run-orchestrator: ## Ejecuta el orchestrator localmente
 	./gradlew :orchestrator:run
 

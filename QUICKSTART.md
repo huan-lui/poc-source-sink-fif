@@ -4,19 +4,48 @@
 
 ### 1. Habilitar Kubernetes en Docker Desktop
 
+**Si usas Docker Desktop:**
+
 1. Abre **Docker Desktop**
 2. Ve a **Settings** → **Kubernetes**
 3. Marca **"Enable Kubernetes"**
 4. Click **"Apply & Restart"**
 5. Espera a que el ícono de Kubernetes esté verde
 
-### 2. Ejecutar el script de setup
+**Si usas kind:**
 
 ```bash
-./setup-local-k8s.sh
+# Crear cluster (si no existe)
+kind create cluster --name fifo-cluster
+
+# Verificar
+kubectl cluster-info
 ```
 
-Esto construirá todas las imágenes y configurará los permisos necesarios.
+### 2. Construir y cargar imágenes
+
+**Para kind (IMPORTANTE):**
+
+```bash
+# Opción A: Todo en uno
+make build-images-kind
+
+# Opción B: Manual
+make build-images
+make load-images-kind
+```
+
+**Para Docker Desktop:**
+
+```bash
+make build-images
+```
+
+### 3. Configurar permisos
+
+```bash
+kubectl apply -f k8s/rbac.yaml
+```
 
 ## Uso Diario
 
@@ -96,22 +125,37 @@ curl http://localhost:8080/api/jobs/status/default/JOB_NAME
 
 ## Troubleshooting
 
+### ❌ "ImagePullBackOff" en kind
+
+Este es el error más común con kind. Las imágenes DEBEN cargarse explícitamente:
+
+```bash
+# Solución rápida
+./fix-kind-images.sh
+
+# O manualmente
+make build-images-kind
+
+# Luego elimina el job fallido y crea uno nuevo
+kubectl delete job --all
+make test
+```
+
 ### ❌ "connection refused" al crear un job
 
-- Verifica que el orchestrator esté corriendo: `curl http://localhost:8080`
+- Verifica que el orchestrator esté corriendo: `curl http://localhost:8080/health`
 - Si usas K8s, verifica el port-forward: `make port-forward`
 
 ### ❌ "image not found" en Kubernetes
 
+**Para kind (SOLUCIÓN):**
+```bash
+make build-images-kind
+```
+
 **Para Docker Desktop:**
 ```bash
 make build-images
-```
-
-**Para kind:**
-```bash
-make build-images
-make load-images-kind
 ```
 
 ### ❌ Kubernetes no responde
