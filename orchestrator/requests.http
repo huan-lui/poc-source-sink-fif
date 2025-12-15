@@ -3,7 +3,7 @@ GET http://localhost:8080/health
 
 ###
 
-### Create a Job
+### Create a Job (auto-delete after 5 minutes)
 POST http://localhost:8080/api/jobs/create
 Content-Type: application/json
 
@@ -11,6 +11,32 @@ Content-Type: application/json
   "namespace": "default",
   "sourceImage": "source:latest",
   "sinkImage": "sink:latest"
+}
+
+###
+
+### Create a Job (auto-delete after 1 minute)
+POST http://localhost:8080/api/jobs/create
+Content-Type: application/json
+
+{
+  "namespace": "default",
+  "sourceImage": "source:latest",
+  "sinkImage": "sink:latest",
+  "ttlSecondsAfterFinished": 60
+}
+
+###
+
+### Create a Job (auto-delete after 10 seconds - útil para testing)
+POST http://localhost:8080/api/jobs/create
+Content-Type: application/json
+
+{
+  "namespace": "default",
+  "sourceImage": "source:latest",
+  "sinkImage": "sink:latest",
+  "ttlSecondsAfterFinished": 10
 }
 
 ###

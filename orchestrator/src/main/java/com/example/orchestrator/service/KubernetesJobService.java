@@ -9,9 +9,6 @@ import jakarta.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Singleton
 public class KubernetesJobService {
 
@@ -24,9 +21,15 @@ public class KubernetesJobService {
     }
 
     public Job createFifoJob(String namespace, String sourceImage, String sinkImage) {
+        return createFifoJob(namespace, sourceImage, sinkImage, 300); // Default: 5 minutos
+    }
+
+    public Job createFifoJob(String namespace, String sourceImage, String sinkImage, Integer ttlSecondsAfterFinished) {
         String jobName = "fifo-source-sink-" + System.currentTimeMillis();
 
-        LOG.info("Creating Kubernetes job: {} in namespace: {}", jobName, namespace);
+        int ttl = (ttlSecondsAfterFinished != null && ttlSecondsAfterFinished > 0) ? ttlSecondsAfterFinished : 300;
+
+        LOG.info("Creating Kubernetes job: {} in namespace: {} with TTL: {}s", jobName, namespace, ttl);
 
         // Define the shared volume
         Volume pipesVolume = new VolumeBuilder()
@@ -64,6 +67,8 @@ public class KubernetesJobService {
                     .withNamespace(namespace)
                 .endMetadata()
                 .withNewSpec()
+                    .withTtlSecondsAfterFinished(ttl)  // Elimina el job después de completar
+                    .withBackoffLimit(0)  // No reintentar si falla
                     .withNewTemplate()
                         .withNewSpec()
                             .withRestartPolicy("Never")

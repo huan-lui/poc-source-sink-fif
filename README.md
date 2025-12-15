@@ -77,6 +77,8 @@ curl -X POST http://localhost:8080/api/jobs/create \
   }'
 ```
 
+El job se **auto-eliminará** automáticamente 5 minutos después de completarse (configurable).
+
 ### 4. Verificar el Job
 
 ```bash
@@ -91,6 +93,8 @@ kubectl logs <pod-name> -c source
 kubectl logs <pod-name> -c sink
 ```
 
+**Nota**: Los jobs se eliminan automáticamente después de completar gracias al TTL (Time To Live). Ver [TTL_AUTOCLEANUP.md](TTL_AUTOCLEANUP.md) para más detalles.
+
 ## API del Orchestrator
 
 ### POST /api/jobs/create
@@ -101,7 +105,8 @@ Crea un nuevo job de Kubernetes.
 {
   "namespace": "default",
   "sourceImage": "source:latest",
-  "sinkImage": "sink:latest"
+  "sinkImage": "sink:latest",
+  "ttlSecondsAfterFinished": 300  // Opcional: tiempo para auto-eliminar (default: 300s = 5min)
 }
 ```
 
@@ -110,10 +115,16 @@ Crea un nuevo job de Kubernetes.
 {
   "jobName": "fifo-source-sink-1734287654321",
   "namespace": "default",
-  "message": "Job created successfully",
+  "message": "Job created successfully. Will be auto-deleted 300s after completion.",
   "success": true
 }
 ```
+
+**Parámetros**:
+- `namespace`: Namespace de Kubernetes (default: "default")
+- `sourceImage`: Imagen del contenedor source
+- `sinkImage`: Imagen del contenedor sink  
+- `ttlSecondsAfterFinished`: Segundos para auto-eliminar después de completar (default: 300)
 
 ### GET /api/jobs/status/{namespace}/{jobName}
 Obtiene el estado de un job.

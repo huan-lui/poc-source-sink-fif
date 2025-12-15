@@ -28,13 +28,16 @@ public class JobController {
             Job job = jobService.createFifoJob(
                     request.namespace() != null ? request.namespace() : "default",
                     request.sourceImage(),
-                    request.sinkImage()
+                    request.sinkImage(),
+                    request.ttlSecondsAfterFinished()
             );
 
             return HttpResponse.ok(new JobResponse(
                     job.getMetadata().getName(),
                     job.getMetadata().getNamespace(),
-                    "Job created successfully",
+                    "Job created successfully. Will be auto-deleted " +
+                    (request.ttlSecondsAfterFinished() != null ? request.ttlSecondsAfterFinished() : 300) +
+                    "s after completion.",
                     true
             ));
         } catch (Exception e) {
@@ -105,7 +108,8 @@ public class JobController {
 record JobRequest(
         String namespace,
         String sourceImage,
-        String sinkImage
+        String sinkImage,
+        Integer ttlSecondsAfterFinished  // Opcional: tiempo en segundos para eliminar el job después de completar (default: 300)
 ) {}
 
 @Serdeable

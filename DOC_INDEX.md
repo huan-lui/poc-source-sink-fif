@@ -36,6 +36,19 @@ Guía de navegación para toda la documentación del proyecto FIFO Orchestrator.
    - Lista completa de características
    - Próximos pasos sugeridos
 
+6. **[TTL_AUTOCLEANUP.md](TTL_AUTOCLEANUP.md)** ⏰ **NUEVO**
+   - Explicación de la auto-limpieza de jobs
+   - Configuración de TTL (Time To Live)
+   - Ejemplos de uso
+   - Best practices
+
+7. **[TROUBLESHOOTING_KIND.md](TROUBLESHOOTING_KIND.md)**
+   - Solución para ImagePullBackOff en kind
+   - Guía completa para trabajar con kind
+
+8. **[PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md)**
+   - Guía para despliegue en producción
+
 ## 🛠️ Archivos de configuración
 
 - **[Makefile](Makefile)** - Comandos útiles (ejecuta `make help`)
