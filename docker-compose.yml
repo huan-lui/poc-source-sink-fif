@@ -1,0 +1,17 @@
+
+version: "3.9"
+services:
+  sink:
+    build: ./sink
+    volumes:
+      - pipes:/pipes
+      - ./output:/output
+  source:
+    build: ./source
+    volumes:
+      - pipes:/pipes
+    depends_on:
+      - sink
+
+volumes:
+  pipes:

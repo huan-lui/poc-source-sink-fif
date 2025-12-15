@@ -1,0 +1,43 @@
+micronaut {
+    openapi {
+        server(file("docs/openapi/api-calls-service.yaml")) {
+            apiPackageName = "com.nexthink.api.calls.service.api"
+            controllerPackage = "com.nexthink.api.calls.service.api.controller"
+            modelPackageName = "com.nexthink.api.calls.service.api.model"
+            useReactive = false
+        }
+    }
+    openapi {
+        client(file("docs/openapi/api-calls-service.yaml")) {
+            alwaysUseGenerateHttpResponse = true
+            apiPackageName = "com.nexthink.api.calls.service.testing"
+            clientId = "/" // A client annotated with "/" calls the app server.
+            modelPackageName = "com.nexthink.api.calls.service.testing.model"
+            useReactive = false
+        }
+    }
+    openapi {
+        client("bcs", file("docs/openapi/bcs.yaml")) {
+            apiPackageName = "com.nexthink.api.calls.service.bcs.client"
+            clientId = "bcs"
+            modelPackageName = "com.nexthink.api.calls.service.bcs.client.model"
+            useBeanValidation = false
+            useReactive = false
+        }
+    }
+}
+
+
+sourceSets {
+    main {
+        java {
+            exclude 'com/nexthink/api/calls/service/testing**'
+            srcDir 'build/generated/openapi/generateBcsOpenApiApis/src/main/java'
+            srcDir 'build/generated/openapi/generateBcsOpenApiModels/src/main/java'
+        }
+    }
+    test {
+        java.srcDir("$buildDir/generated/openapi/generateClientOpenApiApis/src/main/java")
+        java.srcDir("$buildDir/generated/openapi/generateClientOpenApiModels/src/main/java")
+    }
+}

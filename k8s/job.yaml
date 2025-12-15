@@ -1,0 +1,23 @@
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fifo-source-sink
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: pipes
+          emptyDir: {}
+      containers:
+        - name: source
+          image: <ECR>/source:latest
+          volumeMounts:
+            - name: pipes
+              mountPath: /pipes
+        - name: sink
+          image: <ECR>/sink:latest
+          volumeMounts:
+            - name: pipes
+              mountPath: /pipes

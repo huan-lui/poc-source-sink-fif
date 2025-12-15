@@ -1,0 +1,30 @@
+def envVar = { String name ->
+    def value = System.getenv(name)
+    if (value == null || value.isBlank()) null
+    else value
+}
+
+sonar {
+    def maybePrBranchName = envVar('GITHUB_HEAD_REF')
+    def isPullRequest = maybePrBranchName != null
+    def refName = envVar('GITHUB_REF_NAME')
+    properties {
+        property "sonar.coverage.exclusions", [
+                "**/ApplicationStarter.java"
+        ].join(",")
+        property "sonar.issue.ignore.allfile.sonar.java.S2221", "true" //catch specific exception types
+        property "sonar.issue.ignore.allfile.sonar.java.S112", "true" //throw specific exception types
+        property "sonar.issue.ignore.allfile.sonar.java.S109", "true" //magic numbers
+        if (isPullRequest) {
+            property 'sonar.pullrequest.base', envVar('GITHUB_BASE_REF')
+            property 'sonar.pullrequest.branch', maybePrBranchName
+            property 'sonar.pullrequest.key', refName.split('/')[0]
+        } else {
+            property 'sonar.branch.name', refName
+        }
+    }
+}
+
+tasks.named('sonar') {
+    enabled = true // Change this to 'false' to disable Sonar
+}

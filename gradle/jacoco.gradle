@@ -1,0 +1,28 @@
+def allTestCoverageXml = layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml").get().asFile.absolutePath
+def allTestCoverageExec = layout.buildDirectory.dir("jacoco").get().asFile.absolutePath
+def allJunitTestXml = layout.buildDirectory.dir("test-results/test").get().asFile.absolutePath
+
+sonarqube {
+    properties {
+        property "sonar.coverage.jacoco.xmlReportPaths", allTestCoverageXml
+        property "sonar.jacoco.reportPaths", allTestCoverageExec
+        property "sonar.junit.reportPaths", allJunitTestXml
+        property "sonar.coverage.exclusions", "**/ApplicationStarter.java,**/kafka/config/**"
+    }
+}
+
+jacocoTestReport.dependsOn.clear()
+
+jacocoTestReport {
+    executionData.setFrom project.fileTree(
+            dir: layout.buildDirectory.dir("jacoco").get(),
+            includes: ["*.exec"]
+    )
+    classDirectories.setFrom files(project.sourceSets.main.output)
+    sourceDirectories.setFrom files(project.sourceSets.main.allSource.srcDirs)
+
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
