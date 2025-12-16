@@ -48,10 +48,11 @@ Este paso puede tomar 2-3 minutos la primera vez (descarga dependencias).
 make build-images
 ```
 
-Esto construirá 3 imágenes:
-- `source:latest`
-- `sink:latest`
-- `orchestrator:latest`
+Esto construirá 4 imágenes:
+- `source:latest` - Genera datos
+- `sink:latest` - Consume datos
+- `controller:latest` - Gestiona configuración y monitoreo
+- `orchestrator:latest` - API REST para crear jobs
 
 ### Paso 5: Configura los permisos de Kubernetes
 

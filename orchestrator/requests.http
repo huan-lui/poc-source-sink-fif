@@ -41,6 +41,50 @@ Content-Type: application/json
 
 ###
 
+### Create a Job with configId (small-test configuration)
+POST http://localhost:8080/api/jobs/create
+Content-Type: application/json
+
+{
+  "namespace": "default",
+  "sourceImage": "source:latest",
+  "sinkImage": "sink:latest",
+  "configId": "small-test",
+  "ttlSecondsAfterFinished": 30
+}
+
+###
+
+### Create a Job with configId and monitoring enabled
+POST http://localhost:8080/api/jobs/create
+Content-Type: application/json
+
+{
+  "namespace": "default",
+  "sourceImage": "source:latest",
+  "sinkImage": "sink:latest",
+  "configId": "medium-batch",
+  "enableMonitoring": true,
+  "ttlSecondsAfterFinished": 60
+}
+
+###
+
+### Create a Job with large production config
+POST http://localhost:8080/api/jobs/create
+Content-Type: application/json
+
+{
+  "namespace": "default",
+  "sourceImage": "source:latest",
+  "sinkImage": "sink:latest",
+  "configId": "large-production",
+  "enableMonitoring": true,
+  "ttlSecondsAfterFinished": 300
+}
+
+###
+
 ### Get Job Status (replace job name with actual name from create response)
 GET http://localhost:8080/api/jobs/status/default/fifo-source-sink-1734287654321
 

@@ -21,21 +21,53 @@ public class KubernetesJobService {
     }
 
     public Job createFifoJob(String namespace, String sourceImage, String sinkImage) {
-        return createFifoJob(namespace, sourceImage, sinkImage, 300); // Default: 5 minutos
+        return createFifoJob(namespace, sourceImage, sinkImage, 300, "default", false);
     }
 
     public Job createFifoJob(String namespace, String sourceImage, String sinkImage, Integer ttlSecondsAfterFinished) {
+        return createFifoJob(namespace, sourceImage, sinkImage, ttlSecondsAfterFinished, "default", false);
+    }
+
+    public Job createFifoJob(String namespace, String sourceImage, String sinkImage,
+                             Integer ttlSecondsAfterFinished, String configId, boolean enableMonitoring) {
         String jobName = "fifo-source-sink-" + System.currentTimeMillis();
 
         int ttl = (ttlSecondsAfterFinished != null && ttlSecondsAfterFinished > 0) ? ttlSecondsAfterFinished : 300;
 
-        LOG.info("Creating Kubernetes job: {} in namespace: {} with TTL: {}s", jobName, namespace, ttl);
+        LOG.info("Creating Kubernetes job: {} in namespace: {} with TTL: {}s, configId: {}, monitoring: {}",
+                jobName, namespace, ttl, configId, enableMonitoring);
 
-        // Define the shared volume
+        // Define shared volumes
         Volume pipesVolume = new VolumeBuilder()
                 .withName("pipes")
                 .withNewEmptyDir()
                 .endEmptyDir()
+                .build();
+
+        Volume configVolume = new VolumeBuilder()
+                .withName("config")
+                .withNewEmptyDir()
+                .endEmptyDir()
+                .build();
+
+        Volume statusVolume = new VolumeBuilder()
+                .withName("status")
+                .withNewEmptyDir()
+                .endEmptyDir()
+                .build();
+
+        // Define the init container (controller in init mode)
+        Container initContainer = new ContainerBuilder()
+                .withName("controller-init")
+                .withImage("controller:latest")
+                .withImagePullPolicy("IfNotPresent")
+                .withEnv(
+                    new EnvVarBuilder().withName("MODE").withValue("init").build(),
+                    new EnvVarBuilder().withName("CONFIG_ID").withValue(configId).build()
+                )
+                .withVolumeMounts(
+                    new VolumeMountBuilder().withName("config").withMountPath("/config").build()
+                )
                 .build();
 
         // Define the source container
@@ -43,10 +75,11 @@ public class KubernetesJobService {
                 .withName("source")
                 .withImage(sourceImage)
                 .withImagePullPolicy("IfNotPresent")
-                .withVolumeMounts(new VolumeMountBuilder()
-                        .withName("pipes")
-                        .withMountPath("/pipes")
-                        .build())
+                .withVolumeMounts(
+                    new VolumeMountBuilder().withName("pipes").withMountPath("/pipes").build(),
+                    new VolumeMountBuilder().withName("config").withMountPath("/config").build(),
+                    new VolumeMountBuilder().withName("status").withMountPath("/status").build()
+                )
                 .build();
 
         // Define the sink container
@@ -54,11 +87,33 @@ public class KubernetesJobService {
                 .withName("sink")
                 .withImage(sinkImage)
                 .withImagePullPolicy("IfNotPresent")
-                .withVolumeMounts(new VolumeMountBuilder()
-                        .withName("pipes")
-                        .withMountPath("/pipes")
-                        .build())
+                .withVolumeMounts(
+                    new VolumeMountBuilder().withName("pipes").withMountPath("/pipes").build(),
+                    new VolumeMountBuilder().withName("config").withMountPath("/config").build(),
+                    new VolumeMountBuilder().withName("status").withMountPath("/status").build()
+                )
                 .build();
+
+        // Optionally add monitoring sidecar
+        java.util.List<Container> containers = new java.util.ArrayList<>();
+        containers.add(sourceContainer);
+        containers.add(sinkContainer);
+
+        if (enableMonitoring) {
+            Container monitorContainer = new ContainerBuilder()
+                    .withName("controller-monitor")
+                    .withImage("controller:latest")
+                    .withImagePullPolicy("IfNotPresent")
+                    .withEnv(
+                        new EnvVarBuilder().withName("MODE").withValue("monitor").build()
+                    )
+                    .withVolumeMounts(
+                        new VolumeMountBuilder().withName("status").withMountPath("/status").build()
+                    )
+                    .build();
+            containers.add(monitorContainer);
+            LOG.info("Monitoring sidecar enabled for job: {}", jobName);
+        }
 
         // Build the job
         Job job = new JobBuilder()
@@ -67,13 +122,14 @@ public class KubernetesJobService {
                     .withNamespace(namespace)
                 .endMetadata()
                 .withNewSpec()
-                    .withTtlSecondsAfterFinished(ttl)  // Elimina el job después de completar
-                    .withBackoffLimit(0)  // No reintentar si falla
+                    .withTtlSecondsAfterFinished(ttl)
+                    .withBackoffLimit(0)
                     .withNewTemplate()
                         .withNewSpec()
                             .withRestartPolicy("Never")
-                            .withVolumes(pipesVolume)
-                            .withContainers(sourceContainer, sinkContainer)
+                            .withVolumes(pipesVolume, configVolume, statusVolume)
+                            .withInitContainers(initContainer)
+                            .withContainers(containers)
                         .endSpec()
                     .endTemplate()
                 .endSpec()

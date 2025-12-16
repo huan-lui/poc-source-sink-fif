@@ -1,3 +1,3 @@
 
 rootProject.name = 'fifo-java21-example'
-include 'source', 'sink', 'orchestrator'
+include 'source', 'sink', 'orchestrator', 'controller'

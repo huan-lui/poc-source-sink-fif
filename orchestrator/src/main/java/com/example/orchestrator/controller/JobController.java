@@ -21,21 +21,27 @@ public class JobController {
 
     @Post("/create")
     public HttpResponse<JobResponse> createJob(@Body JobRequest request) {
-        LOG.info("Received request to create job with source image: {} and sink image: {}",
-                request.sourceImage(), request.sinkImage());
+        String configId = request.configId() != null ? request.configId() : "default";
+        boolean enableMonitoring = request.enableMonitoring() != null ? request.enableMonitoring() : false;
+
+        LOG.info("Received request to create job with configId: {}, monitoring: {}",
+                configId, enableMonitoring);
 
         try {
             Job job = jobService.createFifoJob(
                     request.namespace() != null ? request.namespace() : "default",
                     request.sourceImage(),
                     request.sinkImage(),
-                    request.ttlSecondsAfterFinished()
+                    request.ttlSecondsAfterFinished(),
+                    configId,
+                    enableMonitoring
             );
 
             return HttpResponse.ok(new JobResponse(
                     job.getMetadata().getName(),
                     job.getMetadata().getNamespace(),
-                    "Job created successfully. Will be auto-deleted " +
+                    "Job created successfully with configId: " + configId +
+                    ". Will be auto-deleted " +
                     (request.ttlSecondsAfterFinished() != null ? request.ttlSecondsAfterFinished() : 300) +
                     "s after completion.",
                     true
@@ -109,7 +115,9 @@ record JobRequest(
         String namespace,
         String sourceImage,
         String sinkImage,
-        Integer ttlSecondsAfterFinished  // Opcional: tiempo en segundos para eliminar el job después de completar (default: 300)
+        Integer ttlSecondsAfterFinished,  // Opcional: tiempo en segundos para eliminar el job después de completar (default: 300)
+        String configId,                   // Opcional: ID de configuración en la "base de datos" (default: "default")
+        Boolean enableMonitoring           // Opcional: habilitar contenedor sidecar de monitoreo (default: false)
 ) {}
 
 @Serdeable
